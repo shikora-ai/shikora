@@ -26,6 +26,8 @@ class GeminiLiveConnectionTest {
             events += "audio $itemId ${pcm.toList()}"
         }
         override fun onInterrupted() { events += "interrupted" }
+        override fun onUserSpeaking(speaking: Boolean) { events += "user speaking $speaking" }
+        override fun onToolCall(name: String) { events += "tool $name" }
         override fun onFailed(error: LiveError) { events += "failed $error" }
         override fun onClosed() { events += "closed" }
     }
@@ -88,6 +90,25 @@ class GeminiLiveConnectionTest {
         assertEquals("ar", speech.getString("languageCode"))
         val sent = received.poll()!!.getJSONObject("realtimeInput").getJSONObject("audio")
         assertEquals("audio/pcm;rate=24000", sent.getString("mimeType"))
+    }
+
+    @Test
+    fun `reports user speech and answers tool calls`() {
+        connect { socket, message ->
+            if (!message.has("setup")) return@connect
+            socket.send("""{"setupComplete":{}}""".encodeUtf8())
+            socket.send("""{"voiceActivity":{"type":"ACTIVITY_START"}}""".encodeUtf8())
+            socket.send("""{"voiceActivity":{"type":"ACTIVITY_END"}}""".encodeUtf8())
+            socket.send("""{"toolCall":{"functionCalls":[{"id":"1","name":"end"}]}}""".encodeUtf8())
+        }
+        assertEquals("ready", nextEvent())
+        assertEquals("user speaking true", nextEvent())
+        assertEquals("user speaking false", nextEvent())
+        assertEquals("tool end", nextEvent())
+        received.poll() // The setup message.
+        val answer = received.poll(5, TimeUnit.SECONDS)!!.getJSONObject("toolResponse")
+            .getJSONArray("functionResponses").getJSONObject(0)
+        assertEquals("1", answer.getString("id"))
     }
 
     @Test

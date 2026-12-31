@@ -8,7 +8,15 @@ import okhttp3.OkHttpClient
  *
  * [languageCode] is a BCP-47 code, or null when the language is not a known one.
  */
-data class LiveConfig(val instructions: String, val voice: String, val languageCode: String?)
+data class LiveConfig(
+    val instructions: String,
+    val voice: String,
+    val languageCode: String?,
+    val tools: List<LiveTool> = emptyList(),
+)
+
+/** Something the model can ask the app to do. */
+data class LiveTool(val name: String, val description: String)
 
 /** An open voice conversation with a provider. Audio is 16-bit mono PCM at 24 kHz. */
 interface LiveConnection {
@@ -26,6 +34,10 @@ interface LiveConnection {
 
         /** The user started talking: whatever is still playing must stop. */
         fun onInterrupted()
+
+        /** The provider heard the user start or stop talking. */
+        fun onUserSpeaking(speaking: Boolean)
+        fun onToolCall(name: String)
         fun onFailed(error: LiveError)
         fun onClosed()
     }

@@ -2,6 +2,7 @@ package app.shikora.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -21,7 +22,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,11 +47,15 @@ fun HomeScreen(viewModel: HomeViewModel) {
     val state by viewModel.sessionState.collectAsState()
     val context = LocalContext.current
     var microphoneDenied by rememberSaveable { mutableStateOf(false) }
-    val askForMicrophone = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        microphoneDenied = !granted
-        if (granted) viewModel.startSession()
+    fun isGranted(permission: String) =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    val askForPermissions = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        // Notifications are optional: without them only the notification's stop button is missing.
+        microphoneDenied = !isGranted(Manifest.permission.RECORD_AUDIO)
+        if (!microphoneDenied) viewModel.startSession()
     }
 
     HomeContent(
@@ -63,21 +66,24 @@ fun HomeScreen(viewModel: HomeViewModel) {
         settings = viewModel.settings,
         onSettingsChange = viewModel::updateSettings,
         onStart = {
-            val granted = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
-                PackageManager.PERMISSION_GRANTED
-            if (granted) {
+            val missing = SESSION_PERMISSIONS.filterNot(::isGranted)
+            if (missing.isEmpty()) {
                 microphoneDenied = false
                 viewModel.startSession()
             } else {
-                askForMicrophone.launch(Manifest.permission.RECORD_AUDIO)
+                askForPermissions.launch(missing.toTypedArray())
             }
         },
         onStop = viewModel::stopSession,
     )
 }
 
-private val SessionState.isActive: Boolean
-    get() = this !is SessionState.Idle && this !is SessionState.Failed
+private val SESSION_PERMISSIONS = buildList {
+    add(Manifest.permission.RECORD_AUDIO)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        add(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}
 
 @Composable
 private fun HomeContent(
@@ -90,7 +96,6 @@ private fun HomeContent(
     onStart: () -> Unit,
     onStop: () -> Unit,
 ) {
-    if (state.isActive) KeepScreenOn()
     Scaffold { innerPadding ->
         Column(
             modifier = Modifier
@@ -199,15 +204,6 @@ private fun VoiceSettingsForm(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun KeepScreenOn() {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
     }
 }
 

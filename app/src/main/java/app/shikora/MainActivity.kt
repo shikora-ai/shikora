@@ -21,10 +21,4 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
-    override fun onStop() {
-        super.onStop()
-        // Android mutes the microphone of background apps. VoiceService (task 1.3) lifts this.
-        if (!isChangingConfigurations) viewModel.stopSession()
-    }
 }

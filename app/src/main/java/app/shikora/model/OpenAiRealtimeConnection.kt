@@ -110,9 +110,19 @@ class OpenAiRealtimeConnection(
                 .put("type", "realtime")
                 .put("output_modalities", JSONArray().put("audio"))
                 .put("instructions", config.instructions)
+                .put("tools", JSONArray(config.tools.map(::declare)))
                 .put("audio", audio),
         )
     }
+
+    private fun declare(tool: LiveTool): JSONObject = JSONObject()
+        .put("type", "function")
+        .put("name", tool.name)
+        .put("description", tool.description)
+        .put(
+            "parameters",
+            JSONObject().put("type", "object").put("properties", JSONObject()),
+        )
 
     private fun handleEvent(event: JSONObject) {
         when (event.optString("type")) {
@@ -126,7 +136,12 @@ class OpenAiRealtimeConnection(
                 event.getInt("content_index"),
                 Base64.getDecoder().decode(event.getString("delta")),
             )
-            "input_audio_buffer.speech_started" -> listener.onInterrupted()
+            "input_audio_buffer.speech_started" -> {
+                listener.onUserSpeaking(true)
+                listener.onInterrupted()
+            }
+            "input_audio_buffer.speech_stopped" -> listener.onUserSpeaking(false)
+            "response.function_call_arguments.done" -> listener.onToolCall(event.getString("name"))
             "response.done" -> handleResponseDone(event.getJSONObject("response"))
             "error" -> handleError(event.optJSONObject("error"))
         }

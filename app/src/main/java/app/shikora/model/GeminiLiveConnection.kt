@@ -81,6 +81,15 @@ class GeminiLiveConnection(
             )
             // Lifts the 15 minute limit by forgetting the oldest part of long conversations.
             .put("contextWindowCompression", JSONObject().put("slidingWindow", JSONObject()))
+        if (config.tools.isNotEmpty()) {
+            val declarations = config.tools.map {
+                JSONObject().put("name", it.name).put("description", it.description)
+            }
+            setup.put(
+                "tools",
+                JSONArray().put(JSONObject().put("functionDeclarations", JSONArray(declarations))),
+            )
+        }
         return JSONObject().put("setup", setup).toString()
     }
 
@@ -90,10 +99,35 @@ class GeminiLiveConnection(
             listener.onReady()
         }
         message.optJSONObject("serverContent")?.let(::handleContent)
+        when (message.optJSONObject("voiceActivity")?.optString("type")) {
+            "ACTIVITY_START" -> listener.onUserSpeaking(true)
+            "ACTIVITY_END" -> listener.onUserSpeaking(false)
+        }
+        val calls = message.optJSONObject("toolCall")?.optJSONArray("functionCalls")
+        for (i in 0 until (calls?.length() ?: 0)) {
+            calls?.optJSONObject(i)?.let {
+                acknowledge(it)
+                listener.onToolCall(it.getString("name"))
+            }
+        }
         message.optJSONObject("usageMetadata")?.let {
             DebugLog.log("Gemini tokens: total=${it.optInt("totalTokenCount")}")
         }
         if (message.has("goAway")) DebugLog.log("Gemini will close this connection soon")
+    }
+
+    /** Gemini stays silent until its call is answered, so it could not finish its sentence. */
+    private fun acknowledge(call: JSONObject) {
+        val response = JSONObject()
+            .put("id", call.optString("id"))
+            .put("name", call.getString("name"))
+            .put("response", JSONObject().put("result", "ok"))
+        socket.send(
+            JSONObject().put(
+                "toolResponse",
+                JSONObject().put("functionResponses", JSONArray().put(response)),
+            ).toString(),
+        )
     }
 
     private fun handleContent(content: JSONObject) {

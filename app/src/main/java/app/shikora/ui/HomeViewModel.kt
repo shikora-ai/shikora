@@ -5,17 +5,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import app.shikora.ShikoraApp
 import app.shikora.model.DevSettings
 import app.shikora.model.VoiceProvider
-import app.shikora.voice.LiveSession
 import app.shikora.voice.SessionState
+import app.shikora.voice.VoiceService
 import app.shikora.voice.VoiceSettings
 import app.shikora.voice.VoiceSettingsStore
 import kotlinx.coroutines.flow.StateFlow
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val store = VoiceSettingsStore(application)
-    private val session = LiveSession(application)
+    private val session = (application as ShikoraApp).liveSession
 
     val sessionState: StateFlow<SessionState> = session.state
 
@@ -35,9 +36,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         store.save(new)
     }
 
-    fun startSession() = session.start(provider, settings)
+    fun startSession() = VoiceService.start(getApplication(), provider)
 
     fun stopSession() = session.stop()
-
-    override fun onCleared() = session.stop()
 }
