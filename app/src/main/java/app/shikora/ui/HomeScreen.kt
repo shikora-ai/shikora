@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,6 +45,12 @@ import app.shikora.voice.VoiceSettings
 
 @Composable
 fun HomeScreen(viewModel: HomeViewModel) {
+    var showMemory by rememberSaveable { mutableStateOf(false) }
+    if (BuildConfig.DEBUG && showMemory) {
+        MemoryDebugScreen(onClose = { showMemory = false })
+        return
+    }
+
     val state by viewModel.sessionState.collectAsState()
     val context = LocalContext.current
     var microphoneDenied by rememberSaveable { mutableStateOf(false) }
@@ -73,6 +80,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
             }
         },
         onStop = viewModel::stopSession,
+        onShowMemory = { showMemory = true },
     )
 }
 
@@ -91,6 +99,7 @@ private fun HomeContent(
     onSettingsChange: (VoiceSettings) -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
+    onShowMemory: () -> Unit,
 ) {
     Scaffold { innerPadding ->
         Column(
@@ -143,6 +152,9 @@ private fun HomeContent(
                     enabled = !state.isActive,
                     onSelect = { onSettingsChange(settings.copy(provider = it)) },
                 )
+                OutlinedButton(onClick = onShowMemory) {
+                    Text(stringResource(R.string.debug_memory_open))
+                }
             }
             AssistantSetup()
         }
@@ -252,6 +264,7 @@ private fun HomeScreenPreview() {
             onSettingsChange = {},
             onStart = {},
             onStop = {},
+            onShowMemory = {},
         )
     }
 }

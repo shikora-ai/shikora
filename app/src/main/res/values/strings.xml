@@ -41,5 +41,10 @@
 
     <!-- Debug builds only -->
     <string name="debug_voice_model">Debug voice: %1$s</string>
+    <string name="debug_memory_open">Debug: memory files</string>
+    <string name="debug_memory_title">Memory files: %1$d</string>
+    <string name="debug_memory_back">Back</string>
+    <string name="debug_memory_add">Add examples</string>
+    <string name="debug_memory_remove">Remove examples</string>
     <string name="debug_provider_no_key">%1$s (no key)</string>
 </resources>
