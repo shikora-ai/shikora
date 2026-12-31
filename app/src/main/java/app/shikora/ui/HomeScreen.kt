@@ -61,8 +61,6 @@ fun HomeScreen(viewModel: HomeViewModel) {
     HomeContent(
         state = state,
         microphoneDenied = microphoneDenied,
-        provider = viewModel.provider,
-        onProviderChange = viewModel::selectProvider,
         settings = viewModel.settings,
         onSettingsChange = viewModel::updateSettings,
         onStart = {
@@ -89,8 +87,6 @@ private val SESSION_PERMISSIONS = buildList {
 private fun HomeContent(
     state: SessionState,
     microphoneDenied: Boolean,
-    provider: VoiceProvider,
-    onProviderChange: (VoiceProvider) -> Unit,
     settings: VoiceSettings,
     onSettingsChange: (VoiceSettings) -> Unit,
     onStart: () -> Unit,
@@ -136,21 +132,25 @@ private fun HomeContent(
                 },
             )
             VoiceSettingsForm(
-                provider = provider,
                 settings = settings,
                 // The provider reads these once, when the conversation starts.
                 enabled = !state.isActive,
                 onChange = onSettingsChange,
             )
             if (BuildConfig.DEBUG) {
-                DevProviderPicker(provider, enabled = !state.isActive, onProviderChange)
+                DevProviderPicker(
+                    selected = settings.provider,
+                    enabled = !state.isActive,
+                    onSelect = { onSettingsChange(settings.copy(provider = it)) },
+                )
             }
+            AssistantSetup()
         }
     }
 }
 
 @StringRes
-private fun SessionState.messageRes(): Int = when (this) {
+fun SessionState.messageRes(): Int = when (this) {
     SessionState.Idle -> R.string.session_idle
     SessionState.Connecting -> R.string.session_connecting
     SessionState.Listening -> R.string.session_listening
@@ -168,7 +168,6 @@ private fun SessionState.messageRes(): Int = when (this) {
 
 @Composable
 private fun VoiceSettingsForm(
-    provider: VoiceProvider,
     settings: VoiceSettings,
     enabled: Boolean,
     onChange: (VoiceSettings) -> Unit,
@@ -195,9 +194,9 @@ private fun VoiceSettingsForm(
             style = MaterialTheme.typography.labelLarge,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            provider.voices.forEach { voice ->
+            settings.provider.voices.forEach { voice ->
                 FilterChip(
-                    selected = voice == provider.voiceOrDefault(settings.voice),
+                    selected = voice == settings.provider.voiceOrDefault(settings.voice),
                     onClick = { onChange(settings.copy(voice = voice)) },
                     label = { Text(voice) },
                     enabled = enabled,
@@ -207,7 +206,7 @@ private fun VoiceSettingsForm(
     }
 }
 
-/** Debug builds only. Switches provider and reports which ones have keys; never shows a key. */
+/** Debug builds only, until task 1.9. Switches provider and reports which ones have keys; never shows a key. */
 @Composable
 private fun DevProviderPicker(
     selected: VoiceProvider,
@@ -249,9 +248,7 @@ private fun HomeScreenPreview() {
         HomeContent(
             state = SessionState.Idle,
             microphoneDenied = false,
-            provider = VoiceProvider.DEFAULT,
-            onProviderChange = {},
-            settings = VoiceSettings(language = "English", dialect = "", voice = "marin"),
+            settings = VoiceSettings(VoiceProvider.DEFAULT, "English", dialect = "", voice = ""),
             onSettingsChange = {},
             onStart = {},
             onStop = {},

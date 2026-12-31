@@ -13,7 +13,6 @@ import android.os.PowerManager
 import app.shikora.MainActivity
 import app.shikora.R
 import app.shikora.ShikoraApp
-import app.shikora.model.VoiceProvider
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -53,10 +52,7 @@ class VoiceService : Service() {
             return START_NOT_STICKY
         }
         startForeground(NOTIFICATION_ID, buildNotification(SessionState.Connecting))
-        session.start(
-            provider = VoiceProvider.fromId(intent?.getStringExtra(EXTRA_PROVIDER).orEmpty()),
-            settings = VoiceSettingsStore(this).load(),
-        )
+        session.start(VoiceSettingsStore(this).load())
         watcher?.cancel()
         watcher = scope.launch {
             session.state.collect { state ->
@@ -120,14 +116,11 @@ class VoiceService : Service() {
         private const val CHANNEL_ID = "conversation"
         private const val NOTIFICATION_ID = 1
         private const val ACTION_STOP = "app.shikora.action.STOP"
-        private const val EXTRA_PROVIDER = "provider"
         private const val MAX_WAKE_MS = 60 * 60 * 1000L
 
         /** Needs the microphone permission and a visible app. */
-        fun start(context: Context, provider: VoiceProvider) {
-            context.startForegroundService(
-                Intent(context, VoiceService::class.java).putExtra(EXTRA_PROVIDER, provider.id),
-            )
+        fun start(context: Context) {
+            context.startForegroundService(Intent(context, VoiceService::class.java))
         }
     }
 }

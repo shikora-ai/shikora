@@ -12,6 +12,16 @@
 
     <string name="notification_channel">Conversation</string>
 
+    <string name="assistant_off_title">Talk from any app</string>
+    <string name="assistant_off_text">Make Shikora your phone\'s assistant to call it by holding the power button. In the next screen, choose Shikora as the digital assistant app.</string>
+    <string name="assistant_open_settings">Open phone settings</string>
+    <string name="assistant_on_title">Shikora is your assistant</string>
+    <string name="assistant_on_text">Hold the power button in any app to talk. If something else opens, look for the power button in your phone settings and set it to open the digital assistant.</string>
+    <string name="assistant_locked">Unlock your phone to talk to Shikora.</string>
+    <string name="assistant_no_microphone">Shikora needs the microphone. Open the app and tap Start talking to allow it.</string>
+    <string name="assistant_open_app">Open Shikora</string>
+    <string name="assistant_close">Close</string>
+
     <string name="settings_language">Language</string>
     <string name="settings_dialect">Dialect or accent (optional)</string>
     <string name="settings_voice">Voice</string>

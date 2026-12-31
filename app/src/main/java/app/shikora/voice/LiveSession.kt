@@ -10,7 +10,6 @@ import app.shikora.model.LiveConfig
 import app.shikora.model.LiveConnection
 import app.shikora.model.LiveError
 import app.shikora.model.LiveTool
-import app.shikora.model.VoiceProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,16 +34,21 @@ class LiveSession(private val context: Context) {
 
     private var current: Conversation? = null
 
-    fun start(provider: VoiceProvider, settings: VoiceSettings) {
+    /** Forgets why the last conversation failed. */
+    fun clearFailure() {
+        if (mutableState.value is SessionState.Failed) mutableState.value = SessionState.Idle
+    }
+
+    fun start(settings: VoiceSettings) {
         if (current != null) return
         val config = LiveConfig(
             instructions = buildInstructions(settings),
-            voice = provider.voiceOrDefault(settings.voice),
+            voice = settings.provider.voiceOrDefault(settings.voice),
             languageCode = languageCodeOf(settings.language),
             tools = listOf(END_CONVERSATION),
         )
         val conversation = Conversation()
-        val connection = DevSettings.connect(provider, config, conversation)
+        val connection = DevSettings.connect(settings.provider, config, conversation)
         if (connection == null) {
             mutableState.value = SessionState.Failed(LiveError.NOT_CONFIGURED)
             return
