@@ -1,0 +1,27 @@
+# Secrets - never commit
+local.properties
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# Private working notes
+/CLAUDE.md
+/docs/
+
+# Build output
+.gradle/
+.kotlin/
+build/
+captures/
+*.apk
+*.aab
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Claude Code local state
+.claude/

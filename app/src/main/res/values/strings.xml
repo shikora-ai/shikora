@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Shikora</string>
+    <string name="home_tagline">Your voice assistant, in your language.</string>
+    <string name="home_memory_note">Your memory stays with you.</string>
+
+    <string name="provider_azure_openai" translatable="false">Azure OpenAI</string>
+    <string name="provider_openai" translatable="false">OpenAI</string>
+    <string name="provider_gemini" translatable="false">Google Gemini</string>
+
+    <!-- Debug builds only -->
+    <string name="debug_voice_provider">Debug voice: %1$s · %2$s</string>
+    <string name="debug_provider_ready">%1$s: key found</string>
+    <string name="debug_provider_missing">%1$s: key missing</string>
+</resources>
