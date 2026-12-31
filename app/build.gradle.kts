@@ -68,6 +68,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Lets unit tests run code that writes to Logcat.
+    testOptions { unitTests.isReturnDefaultValues = true }
+
     buildFeatures {
         buildConfig = true
         compose = true
@@ -80,5 +83,9 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.okhttp)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    testImplementation(libs.junit)
+    testImplementation(libs.json)
+    testImplementation(libs.okhttp.mockwebserver)
 }

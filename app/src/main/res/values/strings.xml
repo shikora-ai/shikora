@@ -2,14 +2,32 @@
 <resources>
     <string name="app_name" translatable="false">Shikora</string>
     <string name="home_tagline">Your voice assistant, in your language.</string>
-    <string name="home_memory_note">Your memory stays with you.</string>
+
+    <string name="session_start">Start talking</string>
+    <string name="session_stop">Stop</string>
+    <string name="session_idle">Tap the button and speak.</string>
+    <string name="session_connecting">Connecting…</string>
+    <string name="session_listening">Listening…</string>
+    <string name="session_speaking">Speaking… Talk to interrupt.</string>
+
+    <string name="settings_language">Language</string>
+    <string name="settings_dialect">Dialect or accent (optional)</string>
+    <string name="settings_voice">Voice</string>
+
+    <string name="error_microphone_denied">Shikora needs the microphone to hear you. Allow it in the phone settings, then try again.</string>
+    <string name="error_not_configured">The key or address for this provider is missing or not valid.</string>
+    <string name="error_bad_key">The provider refused the key.</string>
+    <string name="error_model_not_found">The provider could not find the voice model. On Azure, check the address and the deployment name.</string>
+    <string name="error_quota">The provider\'s usage limit was reached. Wait a moment or check your balance.</string>
+    <string name="error_network">No connection to the provider. Check your internet and try again.</string>
+    <string name="error_provider">The provider had a problem. Try again.</string>
+    <string name="error_audio">The microphone or speaker is not available. Another app may be using it.</string>
 
     <string name="provider_azure_openai" translatable="false">Azure OpenAI</string>
     <string name="provider_openai" translatable="false">OpenAI</string>
     <string name="provider_gemini" translatable="false">Google Gemini</string>
 
     <!-- Debug builds only -->
-    <string name="debug_voice_provider">Debug voice: %1$s · %2$s</string>
-    <string name="debug_provider_ready">%1$s: key found</string>
-    <string name="debug_provider_missing">%1$s: key missing</string>
+    <string name="debug_voice_model">Debug voice: %1$s</string>
+    <string name="debug_provider_no_key">%1$s (no key)</string>
 </resources>

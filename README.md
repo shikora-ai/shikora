@@ -14,19 +14,19 @@ Voice is processed by the AI provider you choose. Your phone talks to that provi
 
 | Provider | Default voice model |
 |---|---|
-| Azure OpenAI | `gpt-realtime-2.1-mini` |
+| Google Gemini (default) | `gemini-live-1` |
 | OpenAI | `gpt-realtime-2.1-mini` |
-| Google Gemini | `gemini-live-1` |
+| Azure OpenAI | `gpt-realtime-2.1-mini` |
 
 ## Build from source
 
 You need a recent version of [Android Studio](https://developer.android.com/studio) with Android SDK 37.
 
 1. Clone this repository and open it in Android Studio.
-2. In `local.properties`, set `VOICE_PROVIDER` to `azure`, `openai` or `gemini`, and fill in the matching settings:
+2. In `local.properties`, set `VOICE_PROVIDER` to `gemini`, `openai` or `azure`, and fill in the matching settings:
 
    ```properties
-   VOICE_PROVIDER=azure
+   VOICE_PROVIDER=gemini
 
    # Azure OpenAI
    AZURE_OPENAI_ENDPOINT=https://my-resource.openai.azure.com
